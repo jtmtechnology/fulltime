@@ -192,6 +192,11 @@ friends league (`0be10cc`), the review account's league was filled with 5 demo m
 demo bets on real results, Android 1.22/29 AAB built (`4328e61`), and iOS build 54 was resubmitted with
 App Review Notes.** Waiting on Apple. The Android AAB was uploaded to Play Console the same day.
 
+**Latest (2026-11-25, §63): new users with no league get a welcome card to start or join one** (`372f632`),
+plus a fix for the header staying on "No leagues yet" after a first league. **Android 1.23/30 signed AAB
+built** (`f8d4785`) - upload is the owner's. All pushed through `f8d4785`; no API or website deploy (app-only).
+iOS build 54 is still with Apple (no response recorded).
+
 **§1 below is a 2026-09-09 snapshot (GCP-era) and is historical** - trust this banner, §7's top
 priorities and the newest numbered sections instead.
 
@@ -5868,4 +5873,75 @@ was alone in its league "Weekend" with one old lost bet, so nothing social was v
 4. Once 1.22+ is widespread: `invite.html` wording → "Leagues tab", redeploy the website.
 5. Carried over: Play Console terms URL / trader status (§59.3), watch for `ObjectDisposedException` from
    Matches, the next real shootout, the §54.6/§52.7 list.
-6. HANDOVER.md (§61, §62 and the banner) is uncommitted. Commit it when the owner asks.
+6. (Done: §61/§62 were committed in `023c5ea`/`54ac150`.)
+
+## 63. 2026-11-25 session - new-user league prompt, stale header fix, Android 1.23/30
+
+Opened with `/load` (HEAD `54ac150`, level with origin, clean). Pushed `372f632` and `f8d4785` to `main`. No API or
+website deploy. Apple's response to iOS build 54 (§62) has still not been recorded.
+
+### 63.1 Welcome card for users with no leagues (`372f632`, app-only)
+
+- `Leaderboard.razor`: a signed-in user with zero leagues (`NeedsFirstLeague`: My Leagues view, load finished,
+  `_myLeagues` is an empty list - **not** null, so a failed load still shows the normal page with its error) sees
+  "Welcome to FullTime!" with **Start a league** and **Got an invite code?** sections, reusing the page's existing
+  `CreateLeagueAsync`/`JoinLeagueAsync` and fields. Links underneath to Matches and Worldwide Top 50. The chips and the
+  old bottom create/join card are hidden while it shows.
+- Success messages ("League created! Tap "Invite friend"..." / "Joined! Head to Matches...") moved to
+  `_leagueAddedStatus`, shown under the intro line at the top, because the bottom create/join card is off screen once a
+  league exists. Errors still show in the form that raised them.
+- Invite code placeholder is "6 characters, from your invite" (`CodeLength = 6` in `LeagueService`). **Don't use a
+  real code as an example** - the first draft used `SPQJJM`, the App Review demo league "Weekend".
+- `Register.razor`: the post-registration message no longer says verification links only go to the server log.
+- Styles: `.first-league-card`, `.first-league-divider` in `app.css`.
+
+### 63.2 Header stuck on "No leagues yet" - pre-existing bug, fixed in the same commit
+
+Create/join/leave on the Leagues page never touched `ActiveContextState`, so after a first league the header chip
+(and the bet slip's betting context) stayed on the `NoLeagues` sentinel until the app restarted. Confirmed on the
+emulator before the fix. Each action now calls `ContextState.InitializeAsync()` (keeps the stored league if still a
+member, otherwise the first). Verified after the fix: create → header shows "Onboard Test 2 $100.00" at once;
+leave → back to "No leagues yet" at once.
+
+### 63.3 Testing done (emulator, Debug, against prod)
+
+- Throwaway account `test-onboarding@jtmtechnology.co.uk` registered through the live API (owner approved), logged in on
+  the emulator: welcome card, create, leave → welcome again, create again all seen working. **Join was not tested**
+  (only real codes available). The Register page itself wasn't driven on the emulator.
+- Logged-out welcome card from §62.2 seen on a device for the first time - fine.
+- Cleanup: account deleted via `POST api/users/me/delete` (it also deleted both sole-owned test leagues); prod check
+  showed 0 users / 0 leagues left. The owner got 1 "new registration" and 2 "new league" emails from the test.
+- Verification: the token was read from `Users.EmailVerificationToken` (plain text, there is no separate tokens
+  table), but the account was already verified by the time `verify-email` was called (400) - probably a mail link
+  scanner following the emailed link. Check `EmailVerified` before assuming the call failed.
+
+### 63.4 Gotchas from this session
+
+- **PowerShell 5.1 + `Get-Content` + `ConvertTo-Json`:** the strings carry PSPath etc. note properties and serialise as
+  objects, so the API rejects the body. Cast with `[string]` first.
+- **PowerShell 5.1 `git commit -m` with embedded double quotes** gets split into pathspecs. Use `git commit -F <file>`.
+- `adb exec-out screencap -p > file` corrupts the PNG in PS 5.1. Use `screencap -p /sdcard/x.png` then `adb pull`.
+- The Debug build shows AdMob test interstitials on launch; Back doesn't close them, relaunching via `monkey` does.
+  Screenshot before every tap - a tap landed on an ad once and opened the browser.
+- A Debug `-t:Install` failed with `APT2258 ... .flata: The data is invalid`; fixed by `dotnet build-server shutdown` +
+  deleting `obj`/`bin`. **Deleting `bin` also deletes the last Release AAB** - check `bin\Release` first if it hasn't
+  been uploaded (the 1.22/29 one had been).
+- Auto mode blocks live-API writes and `git push` unless the owner asks for them in that turn.
+
+### 63.5 Builds
+
+- **Android 1.23/30** (`f8d4785`): signed AAB built 16:28 on 25 Nov via `signing/build-release.ps1`, at
+  `FullTime.App/FullTime.App/bin/Release/net10.0-android/com.jtmtechnology.fulltime.app-Signed.aab` (~40 MB). Manifest
+  shows versionName 1.23; `META-INF/FULLTIME.SF`/`.RSA` present (signature not verified, no `jarsigner`). Not installed on
+  a device. **Upload to Play Console is the owner's** - not yet recorded as done.
+- iOS: no build this session. The next Codemagic build from `f8d4785`+ will carry §63, but build 54 is in review.
+
+### 63.6 Next steps
+
+1. Owner: upload the 1.23/30 AAB to Play Console; record it here.
+2. Still waiting on Apple for iOS build 54 (§62.6 item 1). Once that settles, a new iOS build carries §63.
+3. Possible follow-up offered but not started: carry the invite code through the invite email link so tapping it
+   pre-fills Join (needs Android App Links / iOS Universal Links).
+4. Test Join from the welcome card next time a disposable league exists.
+5. Everything else in §62.6 items 3-5 still stands.
+6. HANDOVER.md (§63 and the banner) is uncommitted. Commit it when the owner asks.
