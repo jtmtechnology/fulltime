@@ -57,7 +57,7 @@
         {
             await Api.RegisterAsync(_name, _email, _password);
             _registered = true;
-            _status = "Registered! Check the server log for a verification link (email sending isn't wired up to a real inbox yet), then visit it to verify your account before logging in.";
+            _status = "Registered! Check your email for a verification link. Once you've verified, log in to start a league or join one with a friend's invite code.";
         }
         catch (Exception ex)
         {

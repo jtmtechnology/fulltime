@@ -3,6 +3,7 @@
 @using System.Net
 @inject ApiClient Api
 @inject AuthState AuthState
+@inject ActiveContextState ContextState
 @inject NavigationManager Nav
 
 <PageTitle>FullTime — Leagues</PageTitle>
@@ -26,6 +27,41 @@
         </div>
         <p class="welcome-browse"><a href="matches">Browse this week's matches</a></p>
     </div>
+    return;
+}
+
+@if (NeedsFirstLeague)
+{
+    @* A brand-new account lands here straight after its first login. Without a league it can't bet,
+       so lead with the two ways in rather than an empty table and forms tucked at the bottom. *@
+    <h1>Welcome to FullTime!</h1>
+    <div class="page-card first-league-card">
+        <p>You need a league to start betting. Start your own and invite family and friends, or join one with an invite code someone sent you.</p>
+
+        <h2>Start a league</h2>
+        <EditForm Model="this" OnValidSubmit="CreateLeagueAsync">
+            <div class="field">
+                <label for="first-league-name">League name</label>
+                <InputText id="first-league-name" placeholder="e.g. The Saturday Lot" @bind-Value="_newLeagueName" />
+            </div>
+            <button type="submit" class="primary-btn" disabled="@_creating">Create league</button>
+        </EditForm>
+        <div class="status @(_createError ? "error" : "")">@_createStatus</div>
+
+        <div class="first-league-divider"><span>or</span></div>
+
+        <h2>Got an invite code?</h2>
+        <EditForm Model="this" OnValidSubmit="JoinLeagueAsync">
+            <div class="field">
+                <label for="first-invite-code">Invite code</label>
+                <InputText id="first-invite-code" placeholder="6 characters, from your invite" @bind-Value="_joinCode" />
+            </div>
+            <button type="submit" class="primary-btn" disabled="@_joining">Join league</button>
+        </EditForm>
+        <div class="status @(_joinError ? "error" : "")">@_joinStatus</div>
+    </div>
+
+    <p class="welcome-browse"><a href="matches">Browse this week's matches</a> · <a href="" @onclick="ShowWorldwideAsync" @onclick:preventDefault>See the Worldwide Top 50</a></p>
     return;
 }
 
@@ -73,6 +109,11 @@ else if (!string.IsNullOrEmpty(_status))
 else
 {
     <p class="muted">Private groups of friends — not the football leagues on the Matches page.</p>
+
+    @if (!string.IsNullOrEmpty(_leagueAddedStatus))
+    {
+        <div class="status">@_leagueAddedStatus</div>
+    }
 
     @if (_myLeagues is { Count: > 0 })
     {
@@ -192,6 +233,9 @@ else
     private enum View { MyLeagues, Worldwide }
     private View _view = View.MyLeagues;
 
+    // Null leagues means the load failed - show the normal page with its error, not the welcome.
+    private bool NeedsFirstLeague => _view == View.MyLeagues && !_loadingLeagues && _myLeagues is { Count: 0 };
+
     private List<LeaderboardEntryDto>? _worldwide;
     private List<LeagueSummaryDto>? _myLeagues;
     private Dictionary<Guid, List<LeaderboardEntryDto>> _leagueEntries = [];
@@ -208,6 +252,10 @@ else
 
     private string _status = "Loading…";
     private bool _error;
+
+    // Shown at the top rather than in the create/join card, which sits below the league list and is
+    // off screen once a first league appears.
+    private string _leagueAddedStatus = "";
 
     private string _newLeagueName = "";
     private string _createStatus = "";
@@ -306,8 +354,10 @@ else
         {
             await Api.CreateLeagueAsync(_newLeagueName.Trim());
             _newLeagueName = "";
-            _createStatus = "League created!";
+            _createStatus = "";
+            _leagueAddedStatus = "League created! Tap \"Invite friend\" or share the invite code so others can join.";
             await LoadMyLeaguesAsync();
+            await ContextState.InitializeAsync();
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
@@ -342,8 +392,10 @@ else
         {
             await Api.JoinLeagueAsync(_joinCode.Trim());
             _joinCode = "";
-            _joinStatus = "Joined!";
+            _joinStatus = "";
+            _leagueAddedStatus = "Joined! Head to Matches to place your first bet.";
             await LoadMyLeaguesAsync();
+            await ContextState.InitializeAsync();
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
@@ -411,7 +463,9 @@ else
         try
         {
             await Api.LeaveLeagueAsync(leagueId);
+            _leagueAddedStatus = "";
             await LoadMyLeaguesAsync();
+            await ContextState.InitializeAsync();
         }
         catch (ApiException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
