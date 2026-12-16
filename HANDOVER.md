@@ -5983,3 +5983,12 @@ more, so if it was never uploaded it needs rebuilding.
   `https://apps.apple.com/us/app/fulltime-betting-league/id6819653798` (link from the owner) instead of `#`.
 - `invite.html`'s join hint says "Leagues tab" (was "Leaderboard tab", §62.6 item 4 - closed). Owner asked for it now
   iOS 1.0 and Android 1.22+ both have the Leagues tab.
+- Committed as `3446de3`. **Deployed 16 Dec by copying only the two HTML files** into
+  `/opt/fulltime-website/wwwroot/` (owner `fulltime`, mode 644), after the usual full backup to
+  `/opt/fulltime-website-previous`. No service restart. This was safe because the site uses plain `UseStaticFiles`
+  (read from disk per request, no static-asset manifest), and `git diff e1a72a0..HEAD -- FullTime.Website` showed
+  only these two files changed since the last full deploy. Verified live through Cloudflare: both pages return 200
+  with the App Store link, and the invite page says "Leagues tab".
+- **This machine (user profile `alan`, not `alan.browne`) has no .NET SDK installed** - `dotnet` isn't on PATH or in
+  `C:\Program Files\dotnet`. API/app builds and full `dotnet publish` deploys need the SDK installed first, or
+  the other PC. Git Bash works here, and `~/.ssh/oracle_fulltime` + `scp`/`ssh` work from it directly.
