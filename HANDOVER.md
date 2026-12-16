@@ -6003,4 +6003,16 @@ more, so if it was never uploaded it needs rebuilding.
   reviews the app.
 - Code: `Info.plist` `GADApplicationIdentifier` and the iOS unit in `MauiInterstitialAdService.cs` now carry the
   real IDs; no Google test IDs remain in source. CLAUDE.md's AdMob paragraph updated. **Not built** (no SDK on this
-  PC) - only the plist's XML was checked. Takes effect in the next Codemagic `ios-testflight` build.
+  PC) - only the plist's XML was checked. Takes effect in the next Codemagic `ios-testflight` build. Pushed as
+  `70f1771`.
+- **App Store linked in AdMob (16 Dec, owner-approved, done via Chrome).** Search by store ID `6819653798` found
+  nothing; searching by the full `apps.apple.com/us/...` URL found it. AdMob renamed the app "FullTime Betting
+  League"; Shops = App Store, store ID `6819653798`.
+- **Verification step failed: "details don't match" in app-ads.txt.** The file is correct: the listing's
+  `sellerUrl` (iTunes lookup) is `https://fulltime.jtmtechnology.co.uk`, and its `/app-ads.txt` returns 200 with
+  exactly AdMob's snippet `google.com, pub-8873351312647846, DIRECT, f08c47fec0942fa0`. One "Check for updates"
+  click gave the same result. Likeliest cause: AdMob hasn't re-crawled for this newly linked listing (can take up
+  to a day) - not confirmed. Status now "Requires review / Limited ad serving - Verify app to lift limit".
+- Next: in a day or so, AdMob → Apps → "Verify app" on the iOS row → Check for updates. If it still fails, compare
+  the App Store listing's developer website field with the domain exactly (AdMob is strict about
+  `www`/subdomains) before changing anything.
