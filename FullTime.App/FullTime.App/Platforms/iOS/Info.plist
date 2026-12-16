@@ -45,10 +45,10 @@
         <key>NSAllowsArbitraryLoads</key>
         <true/>
     </dict>
-    <!-- Google's published TEST AdMob app ID - temporarily swapped back in while real ads aren't
-         filling yet. Swap back to the real ID (see git history) once that's sorted. -->
+    <!-- Real AdMob app ID ("Full Time ios" in AdMob). It stayed on Google's test ID until iOS 1.0's
+         first App Store approval (2026-12), so review bots never hit real ad units. -->
     <key>GADApplicationIdentifier</key>
-    <string>ca-app-pub-3940256099942544~1458002511</string>
+    <string>ca-app-pub-8873351312647846~5712277040</string>
     <key>GADIsAdManagerApp</key>
     <true/>
     <!-- Required by AdMob's iOS setup docs: without SKAdNetworkItems, ad networks report "required

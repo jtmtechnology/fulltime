@@ -11,11 +11,9 @@ using MT.UMP.iOS;
 namespace FullTime.App.Services;
 
 // Real implementation of IInterstitialAdService for MAUI, backed by Plugin.MauiMtAdmob
-// (CrossMauiMTAdmob.Current). Ad unit IDs below are Google's published TEST IDs - AdMob only
-// serves real ads to apps actually live on the Play Store / App Store (an anti-invalid-traffic
-// policy, not a bug here), so these stay in place until FullTime is actually published. Swap back
-// to FullTime's real IDs (see git history, commit c95785b) at that point - test IDs MUST NOT ship
-// to the App Store / Play Store themselves, they earn no real revenue.
+// (CrossMauiMTAdmob.Current). Both platforms use real ad unit IDs now that each has passed its
+// first store review (Android 2026-09, iOS 2026-12). Each stayed on Google's test IDs until then,
+// so review bots never touched a real ad unit (CLAUDE.md's AdMob note).
 //
 // Confirmed on both a real iPhone (ad-hoc build) and the Android emulator: no ad ever showed. Root
 // cause - .UseMauiMTAdmob() in MauiProgram only registers the plugin's DI wiring, it does NOT
@@ -46,7 +44,7 @@ namespace FullTime.App.Services;
 public class MauiInterstitialAdService(IAdsRemovalService adsRemoval) : IInterstitialAdService
 {
     private static string AdUnitId => DeviceInfo.Platform == DevicePlatform.iOS
-        ? "ca-app-pub-3940256099942544/4411468910"  // Google TEST interstitial ad unit (iOS)
+        ? "ca-app-pub-8873351312647846/8091028374"  // Real interstitial ad unit (iOS)
         : "ca-app-pub-8873351312647846/9075922506"; // Real interstitial ad unit (Android)
 
     private static bool _initialized;

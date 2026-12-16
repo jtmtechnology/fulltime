@@ -74,11 +74,12 @@ than branching on `DeviceInfo.Platform` inside shared code.
   don't revert to test IDs by default; check the app's actual current approval status per
   platform first. Android went live 2026-09-08 with real IDs
   (`ca-app-pub-8873351312647846~5927014987` app ID,
-  `ca-app-pub-8873351312647846/9075922506` interstitial). iOS has no AdMob app registered yet, so
-  it stays on Google's test IDs until that changes. Double-check `MauiInterstitialAdService.cs`
-  and the `AndroidManifest.xml`/`Info.plist` AdMob app ID before any store submission — for
-  whichever platform hasn't yet had its first approval, that means confirming test IDs are in
-  place, not assuming it.
+  `ca-app-pub-8873351312647846/9075922506` interstitial). iOS 1.0 was approved in December 2026
+  and switched to real IDs from the next build (`ca-app-pub-8873351312647846~5712277040` app ID,
+  `ca-app-pub-8873351312647846/8091028374` interstitial — AdMob's "Full Time ios" app, created
+  back in August 2026). Both platforms are now past first approval, so real IDs on both are
+  correct. Double-check `MauiInterstitialAdService.cs` and the `AndroidManifest.xml`/`Info.plist`
+  AdMob app ID before any store submission.
 
 ## Deployment
 

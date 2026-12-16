@@ -198,8 +198,9 @@ built** (`f8d4785`) - upload is the owner's. All pushed through `f8d4785`; no AP
 iOS build 54 is still with Apple (no response recorded).
 
 **Latest (2026-12-16, §64): Apple approved iOS 1.0 (build 54)** - first-ever App Store approval, reported by the
-owner. No code changes. iOS is still on Google's test AdMob IDs; registering an iOS AdMob app and switching to
-real IDs is now allowed (CLAUDE.md rule) but not started.
+owner. Website App Store badges now link to the listing (deployed). iOS switched to the real AdMob IDs of the
+existing "Full Time ios" AdMob app (§64.5) - takes effect in the next iOS build; the App Store listing still
+needs linking in AdMob.
 
 **§1 below is a 2026-09-09 snapshot (GCP-era) and is historical** - trust this banner, §7's top
 priorities and the newest numbered sections instead.
@@ -5965,9 +5966,7 @@ more, so if it was never uploaded it needs rebuilding.
 
 ### 64.2 What this unblocks
 
-1. **iOS AdMob:** CLAUDE.md allows real IDs only after a platform's first approval. iOS has had it now, but there's
-   still no iOS AdMob app. To switch: register the iOS app in AdMob, then change the iOS app ID in `Info.plist` and
-   the iOS interstitial unit in `MauiInterstitialAdService.cs`. Update CLAUDE.md's AdMob paragraph in the same change.
+1. **iOS AdMob: switched to real IDs (see §64.5).**
 2. **Next iOS version** (1.0.1/1.1): carries §63 (welcome card + header fix) and everything after `0be10cc`.
 3. App Store listing: check the screenshots lead with the league table (§62.6 item 3).
 
@@ -5992,3 +5991,16 @@ more, so if it was never uploaded it needs rebuilding.
 - **This machine (user profile `alan`, not `alan.browne`) has no .NET SDK installed** - `dotnet` isn't on PATH or in
   `C:\Program Files\dotnet`. API/app builds and full `dotnet publish` deploys need the SDK installed first, or
   the other PC. Git Bash works here, and `~/.ssh/oracle_fulltime` + `scp`/`ssh` work from it directly.
+
+### 64.5 iOS AdMob real IDs
+
+- **An iOS AdMob app already existed** - CLAUDE.md and earlier notes were wrong to say none was registered. AdMob
+  console (checked 16 Dec): **"Full Time ios"**, app ID `ca-app-pub-8873351312647846~5712277040`, one interstitial
+  unit **"Full Time Inter ios"** `ca-app-pub-8873351312647846/8091028374`. These are the IDs from `c95785b`
+  (24 Aug), which were swapped back to test IDs a day later.
+- Status in AdMob: **"Requires review", "Limited ad serving - Add store to lift limit"**, no shop linked. It needs
+  the App Store listing (Apple ID `6819653798`) linked via "Add shop" before it serves properly; AdMob then
+  reviews the app.
+- Code: `Info.plist` `GADApplicationIdentifier` and the iOS unit in `MauiInterstitialAdService.cs` now carry the
+  real IDs; no Google test IDs remain in source. CLAUDE.md's AdMob paragraph updated. **Not built** (no SDK on this
+  PC) - only the plist's XML was checked. Takes effect in the next Codemagic `ios-testflight` build.
