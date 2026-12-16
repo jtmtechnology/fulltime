@@ -197,6 +197,10 @@ plus a fix for the header staying on "No leagues yet" after a first league. **An
 built** (`f8d4785`) - upload is the owner's. All pushed through `f8d4785`; no API or website deploy (app-only).
 iOS build 54 is still with Apple (no response recorded).
 
+**Latest (2026-12-16, §64): Apple approved iOS 1.0 (build 54)** - first-ever App Store approval, reported by the
+owner. No code changes. iOS is still on Google's test AdMob IDs; registering an iOS AdMob app and switching to
+real IDs is now allowed (CLAUDE.md rule) but not started.
+
 **§1 below is a 2026-09-09 snapshot (GCP-era) and is historical** - trust this banner, §7's top
 priorities and the newest numbered sections instead.
 
@@ -5944,4 +5948,38 @@ leave → back to "No leagues yet" at once.
    pre-fills Join (needs Android App Links / iOS Universal Links).
 4. Test Join from the welcome card next time a disposable league exists.
 5. Everything else in §62.6 items 3-5 still stands.
-6. HANDOVER.md (§63 and the banner) is uncommitted. Commit it when the owner asks.
+6. (Done: §63 committed in `021b1fc`.)
+
+## 64. 2026-12-16 session - iOS 1.0 approved
+
+Opened with `/load` (HEAD `021b1fc`, level with origin, clean). The 1.23/30 AAB was **not** at the §63.5 path any
+more, so if it was never uploaded it needs rebuilding.
+
+### 64.1 Approval
+
+- The owner reported that **Apple approved iOS 1.0 build 54** (submitted 18 Nov with the §62.5 notes, built from
+  `0be10cc` or close to it). The date of approval, and whether it's released or held at "Pending Developer Release",
+  weren't recorded.
+- So the §62 league-first changes and demo league got it through 4.3. **Keep the demo league in place** - the next
+  version's review will probably use the same account.
+
+### 64.2 What this unblocks
+
+1. **iOS AdMob:** CLAUDE.md allows real IDs only after a platform's first approval. iOS has had it now, but there's
+   still no iOS AdMob app. To switch: register the iOS app in AdMob, then change the iOS app ID in `Info.plist` and
+   the iOS interstitial unit in `MauiInterstitialAdService.cs`. Update CLAUDE.md's AdMob paragraph in the same change.
+2. **Next iOS version** (1.0.1/1.1): carries §63 (welcome card + header fix) and everything after `0be10cc`.
+3. App Store listing: check the screenshots lead with the league table (§62.6 item 3).
+
+### 64.3 Next steps
+
+1. Owner: confirm whether 1.0 is live on the App Store, and whether 1.23/30 reached Play Console.
+2. The rest of §63.6 (items 3-5) and §62.6 (items 3-5) still stand.
+3. (Done: committed with the §64.4 website change.)
+
+### 64.4 Website: App Store link + "Leagues tab" (deployed)
+
+- The App Store badges on `index.html` (`#get-app`) and `invite.html` now go to
+  `https://apps.apple.com/us/app/fulltime-betting-league/id6819653798` (link from the owner) instead of `#`.
+- `invite.html`'s join hint says "Leagues tab" (was "Leaderboard tab", §62.6 item 4 - closed). Owner asked for it now
+  iOS 1.0 and Android 1.22+ both have the Leagues tab.
