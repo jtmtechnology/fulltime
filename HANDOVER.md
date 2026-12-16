@@ -197,10 +197,11 @@ plus a fix for the header staying on "No leagues yet" after a first league. **An
 built** (`f8d4785`) - upload is the owner's. All pushed through `f8d4785`; no API or website deploy (app-only).
 iOS build 54 is still with Apple (no response recorded).
 
-**Latest (2026-12-16, §64): Apple approved iOS 1.0 (build 54)** - first-ever App Store approval, reported by the
-owner. Website App Store badges now link to the listing (deployed). iOS switched to the real AdMob IDs of the
-existing "Full Time ios" AdMob app (§64.5) - takes effect in the next iOS build; the App Store listing still
-needs linking in AdMob.
+**Latest (2026-12-16, §64): Apple approved iOS 1.0 (build 54).** All pushed through `0344b4d`. Website deployed
+with the App Store badge linked and "Leagues tab" wording. iOS now uses the real AdMob IDs of the existing "Full Time
+ios" AdMob app, and the App Store listing is linked in AdMob, but **AdMob's app-ads.txt verification hasn't passed
+yet** (file confirmed correct; likely just not crawled). iOS **1.0.1 build 56** uploaded; Apple warns iOS
+builds need the **iOS 27 SDK from April 2027** - the toolchain that crashed in §38 (§64.6). **This PC has no .NET SDK** (§64.5).
 
 **§1 below is a 2026-09-09 snapshot (GCP-era) and is historical** - trust this banner, §7's top
 priorities and the newest numbered sections instead.
@@ -5964,58 +5965,80 @@ more, so if it was never uploaded it needs rebuilding.
 - So the §62 league-first changes and demo league got it through 4.3. **Keep the demo league in place** - the next
   version's review will probably use the same account.
 
-### 64.2 What this unblocks
-
-1. **iOS AdMob: switched to real IDs (see §64.5).**
-2. **Next iOS version** (1.0.1/1.1): carries §63 (welcome card + header fix) and everything after `0be10cc`.
-3. App Store listing: check the screenshots lead with the league table (§62.6 item 3).
-
-### 64.3 Next steps
-
-1. Owner: confirm whether 1.0 is live on the App Store, and whether 1.23/30 reached Play Console.
-2. The rest of §63.6 (items 3-5) and §62.6 (items 3-5) still stand.
-3. (Done: committed with the §64.4 website change.)
-
-### 64.4 Website: App Store link + "Leagues tab" (deployed)
+### 64.2 Website: App Store link + "Leagues tab" (`3446de3`, deployed)
 
 - The App Store badges on `index.html` (`#get-app`) and `invite.html` now go to
   `https://apps.apple.com/us/app/fulltime-betting-league/id6819653798` (link from the owner) instead of `#`.
-- `invite.html`'s join hint says "Leagues tab" (was "Leaderboard tab", §62.6 item 4 - closed). Owner asked for it now
-  iOS 1.0 and Android 1.22+ both have the Leagues tab.
-- Committed as `3446de3`. **Deployed 16 Dec by copying only the two HTML files** into
-  `/opt/fulltime-website/wwwroot/` (owner `fulltime`, mode 644), after the usual full backup to
-  `/opt/fulltime-website-previous`. No service restart. This was safe because the site uses plain `UseStaticFiles`
-  (read from disk per request, no static-asset manifest), and `git diff e1a72a0..HEAD -- FullTime.Website` showed
-  only these two files changed since the last full deploy. Verified live through Cloudflare: both pages return 200
-  with the App Store link, and the invite page says "Leagues tab".
-- **This machine (user profile `alan`, not `alan.browne`) has no .NET SDK installed** - `dotnet` isn't on PATH or in
-  `C:\Program Files\dotnet`. API/app builds and full `dotnet publish` deploys need the SDK installed first, or
-  the other PC. Git Bash works here, and `~/.ssh/oracle_fulltime` + `scp`/`ssh` work from it directly.
+- `invite.html`'s join hint says "Leagues tab" (was "Leaderboard tab"; §62.6 item 4 closed).
+- **Deployed by copying only the two HTML files** into `/opt/fulltime-website/wwwroot/` (owner `fulltime`, mode 644),
+  after the usual full backup to `/opt/fulltime-website-previous`. No service restart. Safe because the site uses plain
+  `UseStaticFiles` (read from disk per request, no static-asset manifest), and `git diff e1a72a0..HEAD --
+  FullTime.Website` showed only these two files changed since the last full deploy. Verified live through
+  Cloudflare: both pages 200, App Store link present, invite page says "Leagues tab".
 
-### 64.5 iOS AdMob real IDs
+### 64.3 iOS AdMob: real IDs (`70f1771`) and App Store linked
 
-- **An iOS AdMob app already existed** - CLAUDE.md and earlier notes were wrong to say none was registered. AdMob
-  console (checked 16 Dec): **"Full Time ios"**, app ID `ca-app-pub-8873351312647846~5712277040`, one interstitial
-  unit **"Full Time Inter ios"** `ca-app-pub-8873351312647846/8091028374`. These are the IDs from `c95785b`
-  (24 Aug), which were swapped back to test IDs a day later.
-- Status in AdMob: **"Requires review", "Limited ad serving - Add store to lift limit"**, no shop linked. It needs
-  the App Store listing (Apple ID `6819653798`) linked via "Add shop" before it serves properly; AdMob then
-  reviews the app.
-- Code: `Info.plist` `GADApplicationIdentifier` and the iOS unit in `MauiInterstitialAdService.cs` now carry the
-  real IDs; no Google test IDs remain in source. CLAUDE.md's AdMob paragraph updated. **Not built** (no SDK on this
-  PC) - only the plist's XML was checked. Takes effect in the next Codemagic `ios-testflight` build. Pushed as
-  `70f1771`.
-- **App Store linked in AdMob (16 Dec, owner-approved, done via Chrome).** Search by store ID `6819653798` found
-  nothing; searching by the full `apps.apple.com/us/...` URL found it. AdMob renamed the app "FullTime Betting
-  League"; Shops = App Store, store ID `6819653798`.
-- **Verification step failed: "details don't match" in app-ads.txt.** The file is correct: the listing's
-  `sellerUrl` (iTunes lookup) is `https://fulltime.jtmtechnology.co.uk`, and its `/app-ads.txt` returns 200 with
-  exactly AdMob's snippet `google.com, pub-8873351312647846, DIRECT, f08c47fec0942fa0`. One "Check for updates"
-  click gave the same result. Likeliest cause: AdMob hasn't re-crawled for this newly linked listing (can take up
-  to a day) - not confirmed. Status now "Requires review / Limited ad serving - Verify app to lift limit".
-- **iOS version bumped to 1.0.1** (owner's choice over 1.1.0) in both `codemagic.yaml` workflows
-  (`ApplicationDisplayVersion`; the build number is still Codemagic's `$BUILD_NUMBER`). 1.0.0 is approved, so App
-  Store Connect would refuse another 1.0.0 upload. The next `ios-testflight` build carries §63 + the real AdMob IDs.
-- Next: in a day or so, AdMob → Apps → "Verify app" on the iOS row → Check for updates. If it still fails, compare
-  the App Store listing's developer website field with the domain exactly (AdMob is strict about
-  `www`/subdomains) before changing anything.
+- **An iOS AdMob app already existed** - CLAUDE.md and earlier notes were wrong to say none was registered. It's the
+  one from `c95785b` (24 Aug, swapped back to test IDs a day later): app ID `ca-app-pub-8873351312647846~5712277040`,
+  interstitial unit "Full Time Inter ios" `ca-app-pub-8873351312647846/8091028374`.
+- Code: `Info.plist` `GADApplicationIdentifier` and the iOS unit in `MauiInterstitialAdService.cs` now carry these;
+  no Google test IDs remain in source. CLAUDE.md's AdMob paragraph says both platforms are past first approval.
+  **Not built** (no SDK on this PC) - only the plist's XML was checked.
+- **App Store listing linked in AdMob** (owner-approved, via Chrome). Searching by store ID `6819653798` found
+  nothing; searching by the full `apps.apple.com/us/...` URL worked. AdMob renamed the app "FullTime Betting League";
+  Shops = App Store, store ID `6819653798`.
+- **Open: AdMob verification failed** ("details don't match" in app-ads.txt). Status "Requires review / Limited ad
+  serving - Verify app to lift limit". Confirmed the file is right: the listing's `sellerUrl` (iTunes lookup API) is
+  `https://fulltime.jtmtechnology.co.uk`, whose `/app-ads.txt` returns 200 with exactly AdMob's snippet
+  `google.com, pub-8873351312647846, DIRECT, f08c47fec0942fa0`. One "Check for updates" gave the same result.
+  Hypothesis (unconfirmed): AdMob hasn't crawled it for the newly linked listing yet (can take up to a day).
+  `jtmtechnology.co.uk/app-ads.txt` and `www.` both 404 - irrelevant unless the listing's developer site points there.
+
+### 64.4 iOS version 1.0.1 (`0344b4d`)
+
+- `ApplicationDisplayVersion` is hard-coded in both `codemagic.yaml` workflows (not the csproj, which holds Android's
+  1.23/30). Bumped `1.0.0` → `1.0.1` (owner's choice over 1.1.0), because App Store Connect refuses more uploads of an
+  approved version. Build number is still Codemagic's `$BUILD_NUMBER`.
+- The next `ios-testflight` build carries §63 (welcome card + header fix) and the real AdMob IDs. The owner creates a
+  1.0.1 version in App Store Connect and attaches the build.
+- **Built and delivered: 1.0.1 build 56** (owner ran Codemagic; Apple's delivery email received 16 Dec). Whether it's
+  been submitted for review isn't recorded. Delivery succeeded with one warning, §64.6.
+
+### 64.5 Environment (this PC)
+
+- **User profile is `alan`, not `alan.browne`.** Paths in older sections under `C:\Users\alan.browne\...` (demo
+  league accounts, `demo-history-undo.sql`) don't exist here - probably on the other PC.
+- **No .NET SDK installed** - `dotnet` isn't on PATH or in `C:\Program Files\dotnet`. API/app builds, release AABs and
+  full `dotnet publish` deploys need the SDK installed or the other PC.
+- Git Bash works here, and `~/.ssh/oracle_fulltime` + `scp`/`ssh` work from it directly (the CLAUDE.md note about
+  Git Bash not starting didn't apply this session).
+- Claude in Chrome is signed in to the owner's AdMob account.
+- The owner kept the handover in this repo file (asked 16 Dec) rather than the `/handover` skill's
+  `Documents\Claude\...` location.
+
+### 64.6 Apple warning ITMS-90725: iOS 27 SDK required from April 2027 (not blocking yet)
+
+- Apple's delivery email for 1.0.1 (56), in short: delivery succeeded, but the app was built with the **iOS 26.5 SDK**,
+  and from **April 2027** uploads and submissions must be built with the **iOS 27 SDK (Xcode 27+)**. A warning
+  only - build 56 is usable now.
+- **This is the toolchain that crashed before.** §37/§38: Codemagic build #37 (Xcode 27, workload set 10.0.401.1 =
+  .NET for iOS 27.0.10722 + MAUI manifest 10.0.110, app pinned to MAUI 10.0.20) crashed on launch. Cause never
+  confirmed (no crash log); leading hypothesis is MAUI 10.0.20 packages running on the .NET for iOS 27 runtime.
+  Everything is pinned to SDK 10.0.401 / workload 10.0.401 / Xcode 26.6 since `1a5a5f4`.
+- So moving to Xcode 27 most likely needs **MAUI bumped to match .NET for iOS 27** (csproj `MauiVersion`, plus the
+  §37.2 Resizetizer splash-text crash with MAUI 10.0.110 - check whether a newer MAUI fixes it). Do it as an Ad Hoc /
+  TestFlight build tested on the owner's iPhone, **and keep a crash log if it fails**. Not started.
+
+### 64.7 Next steps
+
+1. **AdMob iOS verification:** in a day or so, AdMob → Apps → "Verify app" on the iOS row → Check for updates. If it
+   still fails, compare the App Store listing's developer website field exactly against
+   `https://fulltime.jtmtechnology.co.uk` before changing anything.
+2. **iOS 1.0.1 (build 56, uploaded):** owner creates 1.0.1 in App Store Connect, attaches 56, submits. Keep the
+   App Review demo league (§62.3) in place - review will likely use the same account. Record Apple's response.
+3. Owner: confirm whether iOS 1.0 is live (or "Pending Developer Release") and whether Android 1.23/30 was uploaded -
+   the 1.23/30 AAB is not on this PC, so rebuild it (needs the SDK) if it never went up.
+4. **Before April 2027:** move iOS builds to Xcode 27 / iOS 27 SDK (§64.6) - test on a real iPhone first.
+5. Carried over: App Store screenshots lead with the league table (§62.6 item 3); Play Console terms URL / trader
+   status (§59.3); test Join from the welcome card (§63.6); watch for `ObjectDisposedException` from Matches; the next
+   real shootout; invite-code deep link (offered, not started, §63.6).
