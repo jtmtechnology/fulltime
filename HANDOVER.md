@@ -6013,6 +6013,9 @@ more, so if it was never uploaded it needs rebuilding.
   exactly AdMob's snippet `google.com, pub-8873351312647846, DIRECT, f08c47fec0942fa0`. One "Check for updates"
   click gave the same result. Likeliest cause: AdMob hasn't re-crawled for this newly linked listing (can take up
   to a day) - not confirmed. Status now "Requires review / Limited ad serving - Verify app to lift limit".
+- **iOS version bumped to 1.0.1** (owner's choice over 1.1.0) in both `codemagic.yaml` workflows
+  (`ApplicationDisplayVersion`; the build number is still Codemagic's `$BUILD_NUMBER`). 1.0.0 is approved, so App
+  Store Connect would refuse another 1.0.0 upload. The next `ios-testflight` build carries §63 + the real AdMob IDs.
 - Next: in a day or so, AdMob → Apps → "Verify app" on the iOS row → Check for updates. If it still fails, compare
   the App Store listing's developer website field with the domain exactly (AdMob is strict about
   `www`/subdomains) before changing anything.
