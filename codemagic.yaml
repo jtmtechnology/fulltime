@@ -97,7 +97,7 @@ workflows:
             -c Release \
             -p:IosOnlyBuild=true \
             -p:BuildIpa=true \
-            -p:ApplicationDisplayVersion="1.0.1" \
+            -p:ApplicationDisplayVersion="1.0.2" \
             -p:ApplicationVersion=$BUILD_NUMBER \
             -p:RuntimeIdentifier=ios-arm64 \
             -p:CodesignKey="$CERT_NAME" \
@@ -155,7 +155,7 @@ workflows:
             -c Release \
             -p:IosOnlyBuild=true \
             -p:BuildIpa=true \
-            -p:ApplicationDisplayVersion="1.0.1" \
+            -p:ApplicationDisplayVersion="1.0.2" \
             -p:ApplicationVersion=$BUILD_NUMBER \
             -p:RuntimeIdentifier=ios-arm64 \
             -p:CodesignKey="$CERT_NAME" \
