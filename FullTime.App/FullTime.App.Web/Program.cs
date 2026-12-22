@@ -26,6 +26,7 @@ builder.Services.AddScoped<BetSlipState>();
 builder.Services.AddScoped<ActiveContextState>();
 builder.Services.AddScoped<MatchLeaguePreferences>();
 builder.Services.AddScoped<MatchUpdatesClient>();
+builder.Services.AddScoped<LiveMatchCountState>();
 builder.Services.AddScoped<MatchSummaryState>();
 builder.Services.AddScoped<StandingsState>();
 builder.Services.AddScoped<MatchAlertSubscriptions>();
