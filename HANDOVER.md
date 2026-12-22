@@ -203,6 +203,11 @@ ios" AdMob app, and the App Store listing is linked in AdMob, but **AdMob's app-
 yet** (file confirmed correct; likely just not crawled). iOS **1.0.1 build 56** uploaded; Apple warns iOS
 builds need the **iOS 27 SDK from April 2027** - the toolchain that crashed in §38 (§64.6). **This PC has no .NET SDK** (§64.5).
 
+**Latest (2026-12-22, §65): live-match count badge on the Matches tab** (`7a00944`) and **iOS bumped to 1.0.2**
+(`747fd63`), both pushed; app-only, no API or website deploy. Seen on the emulator only with a temporary "count Finished
+too" tweak (nothing was live), now removed; a real kickoff/full-time change hasn't been watched yet. **Android 1.24/31 not
+built** - the `signing/` folder (upload keystore + `build-release.ps1`) isn't on the PC used this session (§65.4).
+
 **§1 below is a 2026-09-09 snapshot (GCP-era) and is historical** - trust this banner, §7's top
 priorities and the newest numbered sections instead.
 
@@ -6042,3 +6047,78 @@ more, so if it was never uploaded it needs rebuilding.
 5. Carried over: App Store screenshots lead with the league table (§62.6 item 3); Play Console terms URL / trader
    status (§59.3); test Join from the welcome card (§63.6); watch for `ObjectDisposedException` from Matches; the next
    real shootout; invite-code deep link (offered, not started, §63.6).
+
+## 65. 2026-12-22 session - live-match badge on the Matches tab, iOS 1.0.2
+
+Fresh clone of `github.com/jtmtechnology/fulltime` into **`c:\ab\fulltime`** on a different PC from §64 (see §65.5).
+Started at `afb6843`.
+
+### 65.1 Live-match count badge (`7a00944`, app-only)
+
+- The Matches tab button now shows a green number when any visible match is `InProgress`, hidden at 0. Owner's request.
+- New scoped service `FullTime.App.Shared/Services/LiveMatchCountState.cs`, registered in both `MauiProgram.cs` and
+  the Web head's `Program.cs` (same class for both - not platform-different, so no per-host interface).
+  - Holds yesterday's + today's fixtures (`api/matches/upcoming?date=` x2) by match ID. Yesterday too because the
+    API's date filter is a **UTC** day, so a late kickoff is still live under yesterday's date after midnight.
+  - Polls every 60s as a fallback; the real-time path is `MatchUpdatesClient.MatchUpdated` (the API pushes every
+    status change, kickoff and full time included). A push only updates a match already in the dictionary, because
+    `MatchLiveUpdate` carries no league ID and the count must respect visibility.
+  - Counts with `MatchLeaguePreferences.IsVisible`, same as `Matches.razor`'s competition list, so the badge and the
+    list's live counts agree. Calls `prefs.InitializeAsync()` itself, since the app opens on Leagues and the prefs
+    were otherwise only loaded on the first visit to Matches. Recounts on `prefs.Changed`.
+  - `IDisposable` with a CTS: on the Web head the service is per circuit, so the poll loop must stop with it.
+- `BottomTabBar.razor` starts the service in `OnAfterRenderAsync(firstRender)` (not `OnInitialized` - the Web
+  prerender pass has no circuit) and re-renders via `InvokeAsync` because `Changed` fires off the render thread.
+- CSS `.tab-item .badge.live`: accent green (like `.league-list-live`) so it doesn't read as a to-do count like the
+  red Bet Slip badge, plus a 2px `--bg-elevated` ring because the badge otherwise merges into the icon when Matches is
+  the active (green) tab.
+- Web head and Android Debug both build clean (only the existing NU1903/NU1608 package warnings).
+
+### 65.2 Emulator check
+
+- Nothing was live (Mansfield v Leyton Orient, 22 Dec 19:45 UTC, was the next kickoff), so the badge was shown with a
+  **temporary, uncommitted** change counting `Finished` as live: it showed **2** (21 Dec's two finished matches) on
+  both the Matches and Leagues tabs. The tweak was removed and the real build reinstalled before committing - grep
+  `LiveMatchCountState.cs` for `Finished` should find nothing.
+- **Not yet seen:** the count changing on a real kickoff/full-time push, or on the owner's phone.
+- Emulator used: `FullTime_Pixel8_API35`, started with `-dns-server 1.1.1.1,8.8.8.8`. Android SDK on this PC is at
+  `C:\Program Files (x86)\Android\android-sdk` (adb/emulator not on PATH).
+- The Debug build shows a test interstitial on launch. This time Back went through to the app after the ad's timer bar
+  finished, and on a later launch tapping the ad's X (top right, ~1018,63 on the 1080-wide screen) closed it.
+
+### 65.3 iOS 1.0.2 (`747fd63`)
+
+- `ApplicationDisplayVersion` in both `codemagic.yaml` workflows `1.0.1` → `1.0.2`, because 1.0.1 (build 56) is
+  already uploaded. **Not built** - the owner runs `ios-testflight` on Codemagic, creates 1.0.2 in App Store Connect
+  and submits. Whether 1.0.1 (56) was ever submitted is still not recorded.
+
+### 65.4 Android 1.24/31 - not built (signing files missing)
+
+- Owner asked for a 1.24/31 release AAB. **`signing/` (with `fulltime-upload.jks` and `build-release.ps1`) is
+  gitignored, so the fresh clone doesn't have it**, and a search of `C:\AB`, Documents, Downloads, Desktop, OneDrive
+  and `C:\TelXL Repos` on this PC found no keystore. It's presumably on the §64 PC (profile `alan`).
+- Nothing was bumped: the csproj is still 1.23/30. Owner said leave it for now.
+- Next time: copy the whole `signing/` folder into `c:\ab\fulltime\signing`, bump csproj to 1.24/31, build with
+  `signing/build-release.ps1`, commit + push the bump. **Never generate a new keystore** - Play only accepts the
+  existing upload key.
+- 1.24/31 would carry §65.1 (and §63 if 1.23/30 was never uploaded - still unrecorded).
+
+### 65.5 Environment (this PC - different from §64's)
+
+- User profile **`alan.browne`**; repo at `c:\ab\fulltime` (older sections say `c:\AB\Friends`, which doesn't exist here).
+- **.NET SDKs 8.0.100, 9.0.110 and 10.0.401 installed**, and the MAUI Android workload works (Debug `-t:Install`
+  built and ran). 10.0.401 is the SDK the iOS toolchain is pinned to.
+- `~/.ssh/oracle_fulltime` is present. **Git Bash doesn't start here** - use PowerShell with
+  `& "C:\Program Files\Git\usr\bin\ssh.exe"` / `scp.exe` per CLAUDE.md.
+- Global git identity is the owner's work email, so **`user.email` was set repo-locally to `alan@jtmtechnology.co.uk`**
+  to match the history.
+- Commits this session use CLAUDE.md's `Claude Sonnet 5` co-author line; `afb6843` and the commits just before it
+  used `Claude Opus 5.5`.
+
+### 65.6 Next steps
+
+1. Watch the badge on a real matchday: it should appear at kickoff and drop at full time without leaving the tab.
+2. Android 1.24/31 once the `signing/` folder is on this PC (§65.4), or build it on the §64 PC after pulling.
+3. iOS 1.0.2: Codemagic `ios-testflight`, then create 1.0.2 in App Store Connect and submit (keep the demo league).
+4. Everything in §64.7 still stands (AdMob iOS verification, iOS live status, Xcode 27 before April 2027, the
+   carried-over items).
